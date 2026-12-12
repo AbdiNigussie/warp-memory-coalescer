@@ -1,0 +1,8 @@
+pattern,warps,sectors,cycles,overlap_cycles
+broadcast,1024,1024,2048,0
+unit,1024,4096,5120,0
+offset_one,1024,5120,6144,0
+stride2,1024,8192,9216,0
+stride4,1024,16384,17408,0
+stride8,1024,32768,33792,0
+even_lanes,1024,4096,5120,0

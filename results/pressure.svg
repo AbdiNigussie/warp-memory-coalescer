@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="400" viewBox="0 0 780 400">
+<rect width="780" height="400" fill="#f9fbfd" rx="12"/>
+<g font-family="Arial, sans-serif" fill="#1d3246">
+<text x="26.0" y="32.0" font-size="21" text-anchor="start" font-weight="700">Backpressure and same-cycle refill</text>
+<text x="26.0" y="54.0" font-size="13" text-anchor="start" font-weight="400">1,024 aligned adjacent vectors, 4 sectors each. REFILL and SKID share a cycle count.</text>
+<text x="26.0" y="102.0" font-size="12" text-anchor="start" font-weight="700">Elapsed cycles</text>
+<rect x="34.0" y="70" width="11" height="11" rx="2" fill="#105f97"/>
+<text x="51.0" y="80.0" font-size="13" text-anchor="start" font-weight="400">WAIT</text>
+<rect x="274.0" y="70" width="11" height="11" rx="2" fill="#c14827"/>
+<text x="291.0" y="80.0" font-size="13" text-anchor="start" font-weight="400">REFILL</text>
+<rect x="514.0" y="70" width="11" height="11" rx="2" fill="#07836e"/>
+<text x="531.0" y="80.0" font-size="13" text-anchor="start" font-weight="400">SKID</text>
+<path d="M92 320.0H722" stroke="#cfdae4"/>
+<text x="80.0" y="324.0" font-size="12" text-anchor="end" font-weight="400">0</text>
+<path d="M92 269.5H722" stroke="#cfdae4"/>
+<text x="80.0" y="273.5" font-size="12" text-anchor="end" font-weight="400">2500</text>
+<path d="M92 219.0H722" stroke="#cfdae4"/>
+<text x="80.0" y="223.0" font-size="12" text-anchor="end" font-weight="400">5000</text>
+<path d="M92 168.5H722" stroke="#cfdae4"/>
+<text x="80.0" y="172.5" font-size="12" text-anchor="end" font-weight="400">7500</text>
+<path d="M92 118.0H722" stroke="#cfdae4"/>
+<text x="80.0" y="122.0" font-size="12" text-anchor="end" font-weight="400">10000</text>
+<text x="195.3" y="343.0" font-size="12" text-anchor="middle" font-weight="400">Always ready</text>
+<text x="402.0" y="343.0" font-size="12" text-anchor="middle" font-weight="400">6 of 11 ready</text>
+<text x="608.7" y="343.0" font-size="12" text-anchor="middle" font-weight="400">Random 63% ready</text>
+<rect x="115.33" y="216.58" width="51.3" height="103.42" fill="#105f97"><title>5120</title></rect>
+<rect x="322.00" y="137.98" width="51.3" height="182.02" fill="#105f97"><title>9011</title></rect>
+<rect x="528.67" y="167.63" width="51.3" height="152.37" fill="#105f97"><title>7543</title></rect>
+<rect x="168.67" y="237.24" width="51.3" height="82.76" fill="#c14827"><title>4097</title></rect>
+<rect x="375.33" y="168.36" width="51.3" height="151.64" fill="#c14827"><title>7507</title></rect>
+<rect x="582.00" y="188.44" width="51.3" height="131.56" fill="#c14827"><title>6513</title></rect>
+<rect x="222.00" y="237.24" width="51.3" height="82.76" fill="#07836e"><title>4097</title></rect>
+<rect x="428.67" y="168.36" width="51.3" height="151.64" fill="#07836e"><title>7507</title></rect>
+<rect x="635.33" y="188.44" width="51.3" height="131.56" fill="#07836e"><title>6513</title></rect>
+<text x="406.0" y="376.0" font-size="14" text-anchor="middle" font-weight="600">Consumer schedule</text>
+</g></svg>

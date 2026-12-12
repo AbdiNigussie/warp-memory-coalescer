@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warp Lab · 32 lanes, one request</title>
+<style>
+:root{--ink:#162e36;--bg:#f3f5f1;--teal:#00685b;--rule:#d5e0db;--muted:#506869;--warm:#fcdf9f}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1080px;margin:auto;padding:32px 28px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:14px;border-bottom:1px solid #b7c7c2}
+.small,h2,header,label{font:700 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px}
+header{color:var(--teal)}header b{font-size:15px;letter-spacing:2px}
+h1{font:normal clamp(32px,4vw,46px)/1.1 Georgia,serif;letter-spacing:-1px;margin:26px 0 10px}
+p{margin:0 0 16px}small,.hint{color:var(--muted);font-size:14px}
+.panel{background:white;padding:22px 24px;border:1px solid var(--rule);border-radius:14px}
+.inputs{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px}
+label{display:block;color:var(--muted)}
+select,button{min-height:38px;cursor:pointer;background:white;border:1px solid #a6bcb5;color:var(--ink);border-radius:7px;padding:7px 12px;font:inherit;font-size:14px}
+select,input{width:100%;margin-top:6px;accent-color:var(--teal)}
+button:hover,button:focus-visible{border-color:var(--teal);box-shadow:0 0 0 2px #0a89772b}
+output{float:right;color:var(--teal);font-size:14px}
+#lanes{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;margin:10px 0 14px}
+#lanes button{background:#f4f7f5;border-color:var(--rule);font:12px ui-monospace,monospace;padding:7px 0;border-radius:6px}
+#lanes button.active{background:var(--teal);border-color:var(--teal);color:white}
+#lanes button.off{opacity:.58;text-decoration:line-through;background:#eee}
+#lanes b{display:block;font-size:14px;margin-bottom:4px}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2{margin:0;color:var(--muted)}
+.metrics{margin:20px 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);color:white;border-radius:10px;padding:14px 0}
+.metrics section{padding:0 20px;border-left:1px solid #436066}
+.metrics section:first-child{border:none}
+.metrics strong{font-size:30px;font-weight:550;line-height:1.2;display:block}
+.metrics span{font-size:13px;color:#d4e7df}
+#sectors{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 13px}
+#sectors button{font:13px monospace;flex:1;min-width:58px}
+#sectors button.active{background:var(--warm);border-color:#b0873e}
+#words{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0 16px}
+#words div{font:13px monospace;text-align:center;background:#edf1ef;border-radius:5px;padding:10px 2px;color:var(--muted)}
+#words div.hit{color:var(--ink);background:var(--warm)}
+#words b{display:block;margin-top:5px}
+#details{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+h3{margin:0 0 6px;font-size:17px}summary{cursor:pointer;color:var(--teal);font-weight:650}
+details p{margin-top:8px}footer{margin-top:20px}
+@media(max-width:720px){main{padding:15px 12px}.panel{padding:15px}.inputs,.notes{grid-template-columns:1fr;gap:12px}.metrics{grid-template-columns:1fr 1fr;gap:10px}.metrics section{padding:0 12px}.metrics section:nth-child(3){border:0}#lanes{grid-template-columns:repeat(8,1fr)}#words{grid-template-columns:repeat(4,1fr)}header{font-size:10px}header b{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>WARP LAB</b><span>01 / Memory coalescing</span></header>
+<h1>Where do 32 loads go?</h1>
+<p>Each active lane reads one 4-byte word. The coalescer groups addresses in the same 32-byte sector. Try shifting the first address by one word.</p>
+<div class="panel">
+<div class="inputs">
+<div><label for="stride">Lane stride</label><select id="stride"><option value="0">Broadcast · same word</option><option value="1" selected>Adjacent · 1 word</option><option value="2">2 words</option><option value="4">4 words</option><option value="8">8 words</option></select></div>
+<div><label for="offset">Offset in words <output id="value">0</output></label><input type="range" min="0" max="7" value="0" id="offset"></div>
+<div><label for="mask">Active lanes</label><select id="mask"><option value="all">All 32</option><option value="even">Even lanes</option><option value="first">First 8</option><option value="ends">Lanes 0 and 31</option><option value="none">None</option><option value="custom" disabled>Custom</option></select></div>
+</div>
+<div class="metrics" aria-live="polite">
+<section><strong id="active"></strong><span>Active lanes</span></section>
+<section><strong id="total"></strong><span>Sectors per warp</span></section>
+<section><strong id="bytes"></strong><span>Sector bytes</span></section>
+<section><strong id="util"></strong><span>Unique bytes used</span></section>
+</div>
+<div class="flex"><h2>Lane / byte offset</h2><button id="reset">Reset</button></div>
+<div id="lanes"></div>
+<p class="hint">Toggle a lane to change the active mask. Green lanes share the selected sector. Addresses are relative to an aligned base.</p>
+<h2>Sector start addresses · select one</h2>
+<div id="sectors"></div>
+<div id="words"></div>
+<div id="details"></div>
+</div>
+<div class="notes">
+<section><h3>WAIT and REFILL</h3><p id="cycles"></p><p class="hint">Calculated for 1,024 identical requests, continuous input and no stalls. The separate SKID experiment adds buffering. This lab excludes that buffer, caches, memory latency and clock frequency.</p></section>
+<section><h3>Predict before changing the controls</h3><p>With all lanes adjacent, why does shifting one word add a sector? Why does broadcasting a single word still need all 32 lane bits?</p><details><summary>Check the explanation</summary><p>Bytes 0 through 127 occupy four sectors. Moving to bytes 4 through 131 crosses the boundary at 128. In a broadcast, a single word supplies 32 consumers. The word mask selects the data and the lane mask identifies all recipients.</p></details></section>
+</div>
+<footer class="hint">This interactive model follows the supplied SystemVerilog interface. The simulation logs in the project archive cover the fixed benchmark patterns.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const hex=(x,n)=>'0x'+(x>>>0).toString(16).toUpperCase().padStart(n,'0');
+let enabled=Array(32).fill(true),selected=0;
+function show(){
+  let stride=+el('stride').value, offset=+el('offset').value;
+  const groups=new Map(),unique=new Set();
+  const address=i=>4*(offset+i*stride);
+  enabled.forEach((on,i)=>{if(!on)return;let a=address(i),b=a-a%32;unique.add(a);if(!groups.has(b))groups.set(b,[]);groups.get(b).push(i)});
+  const count=groups.size, bases=Array.from(groups.keys());
+  if(!groups.has(selected))selected=bases[0];
+  const lanes=groups.get(selected)||[];
+  el('value').textContent=offset;
+  el('active').textContent=enabled.filter(Boolean).length;
+  el('total').textContent=count;el('bytes').textContent=32*count;
+  el('util').textContent=count?+(100*unique.size/(8*count)).toFixed(1)+'%':'—';
+  el('lanes').replaceChildren();el('sectors').replaceChildren();el('words').replaceChildren();
+  enabled.forEach((on,i)=>{
+    const button=document.createElement('button');button.innerHTML='<b>'+i+'</b>+'+address(i);
+    button.className=!on?'off':lanes.includes(i)?'active':'';
+    button.setAttribute('aria-label','Lane '+i+', byte '+address(i));
+    button.setAttribute('aria-pressed',String(on));
+    button.onclick=()=>{enabled[i]=!on;el('mask').value='custom';show();el('lanes').children[i].focus()};
+    el('lanes').append(button);
+  });
+  bases.forEach((base,i)=>{
+    const b=document.createElement('button');b.textContent=hex(base,3);b.className=base===selected?'active':'';
+    b.setAttribute('aria-pressed',String(base===selected));
+    b.onclick=()=>{selected=base;show();el('sectors').children[i].focus()};el('sectors').append(b);
+  });
+  let wordMask=0,laneMask=0;
+  lanes.forEach(i=>laneMask|=1<<i);
+  for(let w=0;w<8 && count;w++){
+    let n=lanes.filter(i=>address(i)===selected+4*w).length;
+    let cell=document.createElement('div');
+    if(n){wordMask|=1<<w;cell.className='hit'}
+    cell.innerHTML='word '+w+'<b>'+(n?n+' read'+(n===1?'':'s'):'—')+'</b>';el('words').append(cell);
+  }
+  el('details').textContent=count?'out_base = '+hex(selected,3)+'   ·   out_lanes = '+hex(laneMask,8)+'   ·   out_words = '+hex(wordMask,2)+'   ·   out_last = '+Number(selected===bases[count-1]):'Empty mask. The request is accepted and produces no output.';
+  el('cycles').textContent=count?'With '+count+' sector'+(count===1?'':'s')+' per request, the baseline takes '+((count+1)*1024).toLocaleString('en-US')+' cycles. Accepting the next vector on the final output takes '+(count*1024+1).toLocaleString('en-US')+' cycles. Both send the same data.':'With no active lanes both designs accept one empty vector per cycle.';
+}
+function preset(){let p=el('mask').value;enabled=enabled.map((v,i)=>p==='all'||p==='even'&&i%2===0||p==='first'&&i<8||p==='ends'&&(i===0||i===31));selected=0;show()}
+el('stride').onchange=el('offset').oninput=()=>{selected=0;show()};
+el('mask').onchange=preset;el('reset').onclick=()=>{el('mask').value='all';el('stride').value='1';el('offset').value='0';preset()};show()
+</script>
+</body></html>

@@ -1,0 +1,3 @@
+refill=0 stall_fault=False SAT proof finished - no model found: SUCCESS!
+refill=1 stall_fault=False SAT proof finished - no model found: SUCCESS!
+refill=1 stall_fault=True SAT proof finished - model found: FAIL!

@@ -1,0 +1,6 @@
+skip lane 31 -> FAIL cycle=5 accepted=2 field=in_ready tag=1 expected_base=0x1060 observed_base=0x1060
+reverse word index -> FAIL cycle=6 accepted=3 field=word mask tag=2 expected_base=0x1000 observed_base=0x1000
+advance while stalled -> FAIL cycle=16 accepted=5 field=sector tag=4 expected_base=0x1060 observed_base=0x1080
+allow early refill -> FAIL cycle=2 accepted=2 field=in_ready tag=1 expected_base=0x1000 observed_base=0x1000
+reverse sector priority -> FAIL cycle=2 accepted=2 field=sector tag=1 expected_base=0x1000 observed_base=0x1060
+premature last -> FAIL cycle=2 accepted=2 field=in_ready tag=1 expected_base=0x1000 observed_base=0x1000

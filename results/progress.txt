@@ -1,0 +1,2 @@
+32/32 SAT checks passed, one arbitrary sample per lowest lane, REFILL=1
+All addresses and higher pending bits free. A grant transfers when ready and !rst.

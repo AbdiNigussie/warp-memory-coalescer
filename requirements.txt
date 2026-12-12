@@ -1,0 +1,7 @@
+verilator==5.48.0
+systemc==3.0.2.1
+yowasp-yosys==0.71.0.0.post1285
+yowasp-runtime==1.96
+wasmtime==47.0.1
+click==8.5.1
+platformdirs==4.14.10
